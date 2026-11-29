@@ -16,12 +16,16 @@ MonoBehaviour:
   mode: 0
   selectionWeight: 10
   isUltimate: 0
-  telegraphDuration: 1.2
+  telegraphDuration: 0.25
   executionDuration: 0.8
   damage: 2
   rangeOrRadius: 4
   telegraphPrefab: {fileID: 0}
   attackVfxPrefab: {fileID: 0}
-  radius: 3
-  forwardOffset: 2
+  pullbackDistance: 0.6
+  lungeDistance: 2.2
+  lungeDuration: 0.15
+  hitRadius: 1.6
+  knockbackForce: 10
+  knockbackDuration: 0.15
   recoveryTime: 0.5
