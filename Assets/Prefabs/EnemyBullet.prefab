@@ -154,4 +154,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BalaEnemiga
   "Da\xF1o": 1
+  velocidadBala: 15
   lifeTime: 3
+  capasDeImpacto:
+    serializedVersion: 2
+    m_Bits: 136

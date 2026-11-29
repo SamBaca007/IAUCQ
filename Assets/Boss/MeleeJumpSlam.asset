@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71dcd1aaae8ba4e4bb40a4692a26782a, type: 3}
+  m_Name: MeleeJumpSlam
+  m_EditorClassIdentifier: Assembly-CSharp::BossJumpSlamAttackSO
+  attackName: Melee Jump Slam Ultimate
+  mode: 0
+  selectionWeight: 2
+  isUltimate: 1
+  telegraphDuration: 0.3
+  executionDuration: 0.6
+  damage: 15
+  rangeOrRadius: 4
+  telegraphPrefab: {fileID: 9189059168724026186, guid: 528ec914c69a3624b91e7aab223baa42, type: 3}
+  attackVfxPrefab: {fileID: 0}
+  radius: 6
+  jumpHeight: 6
+  jumpDuration: 0.6
+  leapToPlayer: 1
+  recoveryTime: 0.6

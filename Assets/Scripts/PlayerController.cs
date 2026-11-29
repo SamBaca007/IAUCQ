@@ -1,54 +1,91 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
 using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(Rigidbody))]
 public class PlayerController : MonoBehaviour
 {
     [Header("Configuración de Movimiento")]
-    public float Speed = 5f; // Ajustable al gusto
+    public float Speed = 5f;
+
+    [Header("Configuración de Dash")]
+    public float dashSpeed = 18f;
+    public float dashDuration = 0.2f;
+    public float dashCooldown = 1.2f;
+    public bool invulnerableDuranteDash = true;
 
     [Header("Configuración de Combate")]
-    public int hp = 3;
-    public GameObject balaPrefab; // Asigna tu prefab de bala en el Inspector
-    public Transform puntoDeDisparo; // Un objeto vacío hijo del player para saber de dónde sale la bala
+    public int hp = 50;
+    public GameObject balaPrefab;
+    public Transform puntoDeDisparo;
     public float velocidadBala = 15f;
+    public Slider barraDeVida;
+    public TMP_Text textoHP;
+    private int maxHp;
 
     [Header("Configuración de Controles")]
     public KeyCode teclaDisparo = KeyCode.Space;
     [Tooltip("0 = Clic Izquierdo, 1 = Clic Derecho, 2 = Botón central")]
     public int botonRatonDisparo = 0;
+    public KeyCode teclaDash = KeyCode.LeftShift;
+    [Tooltip("0 = Clic Izquierdo, 1 = Clic Derecho, 2 = Botón central")]
+    public int botonRatonDash = 1;
 
     private Rigidbody rb;
     private Vector3 MovementDirection;
+    private Vector3 dashDirection;
+    private bool isDashing = false;
+    private Vector3 knockbackVelocity;
+    private float knockbackTimer = 0f;
+    private float dashCooldownTimer = 0f;
 
     void Start()
     {
-        // Obtenemos la referencia al Rigidbody automáticamente
         rb = GetComponent<Rigidbody>();
+        maxHp = hp;
+
+        if (barraDeVida != null)
+        {
+            barraDeVida.maxValue = maxHp;
+            barraDeVida.value = hp;
+        }
+        ActualizarUI();
     }
 
     void Update()
     {
-        // 1. Leer el Input
-        // Usamos GetAxisRaw para que el movimiento sea responsivo e inmediato (sin derrapes)
-        float movX = Input.GetAxisRaw("Horizontal"); // A/D o Flechas Izq/Der
-        float movZ = Input.GetAxisRaw("Vertical");   // W/S o Flechas Arr/Aba
+        // Reducir cooldown del dash
+        if (dashCooldownTimer > 0f)
+        {
+            dashCooldownTimer -= Time.deltaTime;
+        }
 
-        // Creamos el vector de dirección. Asumimos que nos movemos en X y Z (el piso), y Y es arriba.
-        // .normalized hace que caminar en diagonal no vaya más rápido.
+        if (knockbackTimer > 0f)
+        {
+            knockbackTimer -= Time.deltaTime;
+        }
+
+        // 1. Leer el Input
+        float movX = Input.GetAxisRaw("Horizontal");
+        float movZ = Input.GetAxisRaw("Vertical");
         MovementDirection = new Vector3(movX, 0f, movZ).normalized;
 
-        // Rotar al Jugador
-        // Si nos estamos moviendo (el vector no es cero), hacemos que el frente del jugador apunte a esa dirección
-        if (MovementDirection != Vector3.zero)
+        // Rotar al Jugador (solo si no está en medio de un dash)
+        if (!isDashing && MovementDirection != Vector3.zero)
         {
-            // Esto voltea al jugador hacia donde se mueve
             transform.forward = MovementDirection;
-
-            // Nota: Si se quisiera un giro fuera suave, se usaría Quaternion.Slerp, 
-            // pero con esto es instantáneo y muy �til para shooters tipo Binding of Isaac.
         }
-        // 2. Disparo
+
+        // 2. Activar Dash
+        if ((Input.GetKeyDown(teclaDash) || Input.GetMouseButtonDown(botonRatonDash))
+            && !isDashing && dashCooldownTimer <= 0f)
+        {
+            StartCoroutine(EjecutarDash());
+        }
+
+        // 3. Disparo
         if (Input.GetKeyDown(teclaDisparo) || Input.GetMouseButtonDown(botonRatonDisparo))
         {
             Disparar();
@@ -57,18 +94,40 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
-        // Aplica la velocidad en X y Z (movimiento), pero deja intacta la velocidad actual en Y (gravedad)
-        rb.linearVelocity = new Vector3(MovementDirection.x * Speed, rb.linearVelocity.y, MovementDirection.z * Speed);
+        if (knockbackTimer > 0f)
+        {
+            rb.linearVelocity = new Vector3(knockbackVelocity.x, rb.linearVelocity.y, knockbackVelocity.z);
+        }
+        else if (isDashing)
+        {
+            rb.linearVelocity = new Vector3(dashDirection.x * dashSpeed, rb.linearVelocity.y, dashDirection.z * dashSpeed);
+        }
+        else
+        {
+            rb.linearVelocity = new Vector3(MovementDirection.x * Speed, rb.linearVelocity.y, MovementDirection.z * Speed);
+        }
+    }
+
+    IEnumerator EjecutarDash()
+    {
+        isDashing = true;
+        dashCooldownTimer = dashCooldown;
+
+        // Si se está moviendo, dash en esa dirección; si está quieto, hacia adelante
+        dashDirection = MovementDirection != Vector3.zero ? MovementDirection : transform.forward;
+        transform.forward = dashDirection;
+
+        yield return new WaitForSeconds(dashDuration);
+
+        isDashing = false;
     }
 
     void Disparar()
     {
         if (balaPrefab != null && puntoDeDisparo != null)
         {
-            // Creamos la bala
             GameObject bala = Instantiate(balaPrefab, puntoDeDisparo.position, transform.rotation);
 
-            // Le damos velocidad hacia el frente del jugador
             Rigidbody rbBala = bala.GetComponent<Rigidbody>();
             if (rbBala != null)
             {
@@ -76,17 +135,48 @@ public class PlayerController : MonoBehaviour
             }
         }
     }
+
     public void TakeDamage(int cantidad)
     {
-        hp -= cantidad;
+        if (isDashing && invulnerableDuranteDash) return;
+
+        hp = Mathf.Max(0, hp - cantidad); // Evita números negativos
         Debug.Log("Jugador recibió daño. HP actual: " + hp);
+
+        if (barraDeVida != null)
+        {
+            ActualizarUI();
+        }
 
         if (hp <= 0)
         {
             Debug.Log("El jugador ha muerto.");
-            RestartLevel(); // O puedes desactivar el gameObject
+            RestartLevel();
         }
     }
+
+    public void ApplyKnockback(Vector3 direction, float force, float duration)
+    {
+        if (isDashing && invulnerableDuranteDash) return;
+
+        direction.y = 0f;
+        knockbackVelocity = direction.normalized * force;
+        knockbackTimer = duration;
+    }
+
+    void ActualizarUI()
+    {
+        if (barraDeVida != null)
+        {
+            barraDeVida.value = hp;
+        }
+
+        if (textoHP != null)
+        {
+            textoHP.text = $"{hp} / {maxHp}";
+        }
+    }
+
     void RestartLevel()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);

@@ -3,28 +3,29 @@ using UnityEngine;
 public class Bala : MonoBehaviour
 {
     [Header("Configuración de la Bala")]
-    [Tooltip("Cantidad de daño que esta bala le hace a los enemigos")]
-    public int Damage = 1;
-
-    [Tooltip("Tiempo en segundos antes de que la bala se autodestruya si no choca con nada")]
+    public int Damage = 2;
     [SerializeField] private float lifeTime = 3f;
+    [SerializeField] private LayerMask capasDeImpacto; // Selecciona Paredes y Enemigos en el Inspector
 
     void Start()
     {
-        // Se destruye automáticamente después de 'lifeTime' segundos
         Destroy(gameObject, lifeTime);
     }
 
     void OnCollisionEnter(Collision other)
     {
-        // Detectar con qué chocamos usando las Layers
-        int layerParedes = LayerMask.NameToLayer("Paredes");
-        int layerEnemigos = LayerMask.NameToLayer("Enemigos");
-
-        if (other.gameObject.layer == layerParedes || other.gameObject.layer == layerEnemigos)
+        // Si choca con el Jefe, le aplica daño
+        BossController boss = other.gameObject.GetComponent<BossController>();
+        if (boss != null)
         {
-            // OJO: Tu EnemigoBase ya se encarga de restarse vida a sí mismo al chocar con esta bala,
-            // así que aquí solo necesitamos destruir la bala.
+            boss.TakeDamage(Damage);
+            Destroy(gameObject);
+            return;
+        }
+
+        // Si choca con cualquier capa configurada (Paredes, otros Enemigos, etc.)
+        if (((1 << other.gameObject.layer) & capasDeImpacto) != 0)
+        {
             Destroy(gameObject);
         }
     }

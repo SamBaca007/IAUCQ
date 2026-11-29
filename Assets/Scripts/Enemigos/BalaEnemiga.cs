@@ -2,18 +2,20 @@ using UnityEngine;
 
 public class BalaEnemiga : MonoBehaviour
 {
-    public int Daño = 1;
-    [SerializeField] private float velocidadBala = 15f; // Ajusta la velocidad aquí
+    [Header("Configuración de la Bala")]
+    public int Daño = 5;
+    [SerializeField] private float velocidadBala = 15f;
     [SerializeField] private float lifeTime = 3f;
+    [SerializeField] private LayerMask capasDeImpacto; // Selecciona Paredes y Player en el Inspector
 
     private Rigidbody rb;
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
-        if (rb != null)
+        // Solo aplica velocidad por defecto si el spawner (ej. el Jefe) no le dio una ya
+        if (rb != null && rb.linearVelocity == Vector3.zero)
         {
-            // Le da impulso hacia adelante apenas nace (Compatible con Unity 6)
             rb.linearVelocity = transform.forward * velocidadBala;
         }
 
@@ -22,10 +24,15 @@ public class BalaEnemiga : MonoBehaviour
 
     void OnCollisionEnter(Collision other)
     {
-        int layerParedes = LayerMask.NameToLayer("Paredes");
-        int layerJugador = LayerMask.NameToLayer("Player");
+        PlayerController player = other.gameObject.GetComponent<PlayerController>();
+        if (player != null)
+        {
+            player.TakeDamage(Daño);
+            Destroy(gameObject);
+            return;
+        }
 
-        if (other.gameObject.layer == layerParedes || other.gameObject.layer == layerJugador)
+        if (((1 << other.gameObject.layer) & capasDeImpacto) != 0)
         {
             Destroy(gameObject);
         }

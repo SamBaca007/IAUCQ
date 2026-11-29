@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c67cffb242fa4f49908930abac5e93b, type: 3}
+  m_Name: RangedGrenade
+  m_EditorClassIdentifier: Assembly-CSharp::BossGrenadeAttackSO
+  attackName: Ranged Grenade Attack
+  mode: 1
+  selectionWeight: 10
+  isUltimate: 0
+  telegraphDuration: 0.2
+  executionDuration: 0.8
+  damage: 10
+  rangeOrRadius: 4
+  telegraphPrefab: {fileID: 9189059168724026186, guid: 528ec914c69a3624b91e7aab223baa42, type: 3}
+  attackVfxPrefab: {fileID: 0}
+  grenadePrefab: {fileID: 175050837819491050, guid: 8d44efcc5eb0f234ea15e969ea37ff16, type: 3}
+  radius: 4
+  arcHeight: 5
+  flightDuration: 0.8
+  detonationDelay: 0.15
+  knockbackForce: 18
+  knockbackDuration: 0.25
+  recoveryTime: 0.5
