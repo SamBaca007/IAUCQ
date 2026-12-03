@@ -22,8 +22,13 @@ MonoBehaviour:
   rangeOrRadius: 4
   telegraphPrefab: {fileID: 9189059168724026186, guid: 528ec914c69a3624b91e7aab223baa42, type: 3}
   attackVfxPrefab: {fileID: 0}
+  telegraphSFX: {fileID: 0}
+  attackSFX: {fileID: 8300000, guid: b427a63661546004da30e13b24d77ecc, type: 3}
   radius: 6
   jumpHeight: 6
   jumpDuration: 0.6
   leapToPlayer: 1
+  knockbackForce: 20
+  knockbackDuration: 0.3
   recoveryTime: 0.6
+  slamVolume: 2.8

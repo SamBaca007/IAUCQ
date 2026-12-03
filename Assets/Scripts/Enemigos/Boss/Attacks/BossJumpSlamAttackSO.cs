@@ -11,6 +11,7 @@ public class BossJumpSlamAttackSO : BossAttackSO
     public float knockbackForce = 20f;
     public float knockbackDuration = 0.3f;
     public float recoveryTime = 0.6f;
+    [Range(0f, 3f)] public float slamVolume = 1.8f;
 
     public override IEnumerator Execute(BossController boss)
     {
@@ -20,6 +21,7 @@ public class BossJumpSlamAttackSO : BossAttackSO
         Vector3 targetPos = leapToPlayer ? boss.Player.position : boss.transform.position;
 
         // 2. Instanciar el círculo estático en la última posición del jugador
+        AudioManager.Instance?.PlaySFX(telegraphSFX);
         GameObject telegraph = null;
         if (telegraphPrefab != null)
         {
@@ -70,6 +72,7 @@ public class BossJumpSlamAttackSO : BossAttackSO
 
         if (attackVfxPrefab != null)
             Instantiate(attackVfxPrefab, boss.transform.position, Quaternion.identity);
+        AudioManager.Instance?.PlaySFX(attackSFX, slamVolume);
 
         yield return new WaitForSeconds(recoveryTime);
     }

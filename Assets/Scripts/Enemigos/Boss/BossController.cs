@@ -23,6 +23,7 @@ public class BossController : MonoBehaviour
     private int currentHp;
     public Slider barraDeVidaJefe;
     public TMP_Text textoHPJefe;
+    public AudioClip hurtSFX;
 
     public NavMeshAgent Agent { get; private set; }
     public BossAttackSelector Selector { get; private set; }
@@ -133,6 +134,7 @@ public class BossController : MonoBehaviour
         if (currentHp <= 0) return;
 
         currentHp = Mathf.Max(0, currentHp - cantidad);
+        AudioManager.Instance?.PlaySFX(hurtSFX, 0.7f);
         ActualizarUI();
 
         if (currentHp <= 0)

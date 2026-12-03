@@ -22,6 +22,8 @@ MonoBehaviour:
   rangeOrRadius: 4
   telegraphPrefab: {fileID: 1588953301161984813, guid: c957b7256bfe6bf4fa9e5d303370678b, type: 3}
   attackVfxPrefab: {fileID: 0}
+  telegraphSFX: {fileID: 8300000, guid: eeeeacdac29faa14ba94b0fee8578f4e, type: 3}
+  attackSFX: {fileID: 8300000, guid: cc8cd7e1568ed6146882f205c9edae0b, type: 3}
   range: 25
   lockTime: 0.23
   fireDuration: 0.6

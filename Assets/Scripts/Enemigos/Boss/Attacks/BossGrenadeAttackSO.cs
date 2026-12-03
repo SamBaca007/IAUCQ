@@ -26,6 +26,7 @@ public class BossGrenadeAttackSO : BossAttackSO
         if (telegraphPrefab != null)
         {
             telegraph = Instantiate(telegraphPrefab, groundPos, Quaternion.identity);
+            AudioManager.Instance?.PlaySFX(telegraphSFX);
             float diameter = radius * 2f;
             telegraph.transform.localScale = new Vector3(diameter, telegraph.transform.localScale.y, diameter);
         }
@@ -80,6 +81,7 @@ public class BossGrenadeAttackSO : BossAttackSO
 
         if (attackVfxPrefab != null)
             Instantiate(attackVfxPrefab, endPos, Quaternion.identity);
+        AudioManager.Instance?.PlaySFX(attackSFX);
 
         if (Physics.CheckSphere(endPos, radius, boss.PlayerLayer))
         {

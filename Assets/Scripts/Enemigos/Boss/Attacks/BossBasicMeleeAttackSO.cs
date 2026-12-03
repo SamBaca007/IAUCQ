@@ -25,6 +25,7 @@ public class BossBasicMeleeAttackSO : BossAttackSO
         float windupTime = Mathf.Max(0.15f, telegraphDuration);
         float pullbackSpeed = pullbackDistance / windupTime;
 
+        AudioManager.Instance?.PlaySFX(telegraphSFX);
         while (timer < windupTime)
         {
             boss.Agent.Move(-attackDir * pullbackSpeed * Time.deltaTime);
@@ -39,6 +40,7 @@ public class BossBasicMeleeAttackSO : BossAttackSO
 
         if (attackVfxPrefab != null)
             Instantiate(attackVfxPrefab, boss.transform.position + attackDir * 1f, Quaternion.LookRotation(attackDir));
+        AudioManager.Instance?.PlaySFX(attackSFX);
 
         while (timer < lungeDuration)
         {

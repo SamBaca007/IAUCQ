@@ -8,12 +8,14 @@ public class BossSpinAttackSO : BossAttackSO
     public float spinDuration = 0.8f;
     public float spinSpeed = 1080f; // Grados por segundo (3 vueltas por segundo)
     public float recoveryTime = 0.4f;
+    public int sfxCount = 2; // Cuántas veces suena durante el giro
 
     public override IEnumerator Execute(BossController boss)
     {
         boss.LookAtPlayer();
 
-        // 1. Instanciar el círculo
+        // 1. Instanciar el círculo y sonar aviso
+        AudioManager.Instance?.PlaySFX(telegraphSFX);
         GameObject telegraph = null;
         if (telegraphPrefab != null)
         {
@@ -42,12 +44,23 @@ public class BossSpinAttackSO : BossAttackSO
         float timer = 0f;
         bool hasHitPlayer = false;
 
+        int sfxPlayed = 0;
+        float sfxInterval = sfxCount > 0 ? spinDuration / sfxCount : spinDuration;
+        float nextSfxTime = 0f;
+
         if (attackVfxPrefab != null)
             Instantiate(attackVfxPrefab, boss.transform.position, Quaternion.identity);
 
         while (timer < spinDuration)
         {
             boss.transform.Rotate(Vector3.up, spinSpeed * Time.deltaTime);
+
+            if (sfxPlayed < sfxCount && timer >= nextSfxTime)
+            {
+                AudioManager.Instance?.PlaySFX(attackSFX);
+                sfxPlayed++;
+                nextSfxTime += sfxInterval;
+            }
 
             if (!hasHitPlayer && Physics.CheckSphere(boss.transform.position, radius, boss.PlayerLayer))
             {

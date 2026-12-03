@@ -22,6 +22,7 @@ public class BossDashAttackSO : BossAttackSO
         float dashDistance = dashSpeed * dashDuration;
 
         // 2. Instanciar el rectángulo desde el jefe hasta el final del recorrido
+        AudioManager.Instance?.PlaySFX(telegraphSFX);
         GameObject telegraph = null;
         if (telegraphPrefab != null)
         {
@@ -45,6 +46,7 @@ public class BossDashAttackSO : BossAttackSO
 
         if (attackVfxPrefab != null)
             Instantiate(attackVfxPrefab, boss.transform.position, Quaternion.LookRotation(dashDir));
+        AudioManager.Instance?.PlaySFX(attackSFX);
 
         while (timer < dashDuration)
         {

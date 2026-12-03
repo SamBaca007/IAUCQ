@@ -10,7 +10,8 @@ public class BossLaserAttackSO : BossAttackSO
     public float aimWidth = 0.1f;     // Grosor de la línea al apuntar
     public float fireWidth = 1.2f;    // Grosor del láser al disparar
     public float recoveryTime = 0.5f;
-
+    [Range(0f, 1f)] public float chargeVolume = 0.5f;
+    [Range(0f, 1f)] public float fireVolume = 0.6f;
     public override IEnumerator Execute(BossController boss)
     {
         Transform origin = boss.FirePoint != null ? boss.FirePoint : boss.transform;
@@ -33,6 +34,8 @@ public class BossLaserAttackSO : BossAttackSO
         }
 
         // FASE 1: Carga y seguimiento al jugador (ej. 3 a 4 segundos en telegraphDuration)
+        AudioSource chargeAudio = AudioManager.Instance?.PlayStoppableSFX(telegraphSFX, chargeVolume);
+
         float timer = 0f;
         while (timer < telegraphDuration)
         {
@@ -51,10 +54,13 @@ public class BossLaserAttackSO : BossAttackSO
         }
 
         // FASE 2: Fijar objetivo (el jefe deja de girar y la línea se queda quieta)
+        if (chargeAudio != null) chargeAudio.Stop();
+
         Vector3 lockedStartPos = origin.position;
         Vector3 lockedDir = origin.forward;
 
         yield return new WaitForSeconds(lockTime);
+        AudioManager.Instance?.PlaySFX(attackSFX);
 
         // FASE 3: Disparo (la línea se vuelve gruesa y hace daño)
         if (line != null)

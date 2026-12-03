@@ -22,6 +22,8 @@ MonoBehaviour:
   rangeOrRadius: 8
   telegraphPrefab: {fileID: 9189059168724026186, guid: 528ec914c69a3624b91e7aab223baa42, type: 3}
   attackVfxPrefab: {fileID: 0}
+  telegraphSFX: {fileID: 0}
+  attackSFX: {fileID: 8300000, guid: b957101906e94914386de0b3345a1ce9, type: 3}
   radius: 6
   spinDuration: 0.8
   spinSpeed: 1080

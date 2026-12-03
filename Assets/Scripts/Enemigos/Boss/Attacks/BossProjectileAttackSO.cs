@@ -14,6 +14,8 @@ public class BossProjectileAttackSO : BossAttackSO
 
     public override IEnumerator Execute(BossController boss)
     {
+        AudioManager.Instance?.PlaySFX(telegraphSFX);
+
         boss.LookAtPlayer();
         yield return new WaitForSeconds(telegraphDuration);
 
@@ -33,6 +35,7 @@ public class BossProjectileAttackSO : BossAttackSO
                 Quaternion shotRotation = origin.rotation * Quaternion.Euler(0f, randomSpread, 0f);
 
                 GameObject bullet = Instantiate(bulletPrefab, origin.position, shotRotation);
+                AudioManager.Instance?.PlaySFX(attackSFX);
 
                 BalaEnemiga balaScript = bullet.GetComponent<BalaEnemiga>();
                 if (balaScript != null)

@@ -20,6 +20,10 @@ public abstract class BossAttackSO : ScriptableObject
     public GameObject telegraphPrefab; // Ej. círculo rojo en el suelo o línea de dash
     public GameObject attackVfxPrefab;
 
+    [Header("Audio")]
+    public AudioClip telegraphSFX;
+    public AudioClip attackSFX;
+
     // Cada ataque define su propia lógica aquí
     public abstract IEnumerator Execute(BossController boss);
 }

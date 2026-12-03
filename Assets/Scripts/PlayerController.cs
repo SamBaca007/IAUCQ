@@ -33,6 +33,10 @@ public class PlayerController : MonoBehaviour
     [Tooltip("0 = Clic Izquierdo, 1 = Clic Derecho, 2 = Botón central")]
     public int botonRatonDash = 1;
 
+    [Header("Audio")]
+    public AudioClip shootSFX;
+    public AudioClip hurtSFX;
+
     private Rigidbody rb;
     private Vector3 MovementDirection;
     private Vector3 dashDirection;
@@ -127,6 +131,7 @@ public class PlayerController : MonoBehaviour
         if (balaPrefab != null && puntoDeDisparo != null)
         {
             GameObject bala = Instantiate(balaPrefab, puntoDeDisparo.position, transform.rotation);
+            AudioManager.Instance?.PlaySFX(shootSFX);
 
             Rigidbody rbBala = bala.GetComponent<Rigidbody>();
             if (rbBala != null)
@@ -142,6 +147,7 @@ public class PlayerController : MonoBehaviour
 
         hp = Mathf.Max(0, hp - cantidad); // Evita números negativos
         Debug.Log("Jugador recibió daño. HP actual: " + hp);
+        AudioManager.Instance?.PlaySFX(hurtSFX);
 
         if (barraDeVida != null)
         {
