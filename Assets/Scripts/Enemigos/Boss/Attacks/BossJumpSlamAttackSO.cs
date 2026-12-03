@@ -12,6 +12,8 @@ public class BossJumpSlamAttackSO : BossAttackSO
     public float knockbackDuration = 0.3f;
     public float recoveryTime = 0.6f;
     [Range(0f, 3f)] public float slamVolume = 1.8f;
+    [Range(0f, 6f)] public float jumpVolume = 2f;
+    public GameObject groundCrackPrefab;
 
     public override IEnumerator Execute(BossController boss)
     {
@@ -21,7 +23,6 @@ public class BossJumpSlamAttackSO : BossAttackSO
         Vector3 targetPos = leapToPlayer ? boss.Player.position : boss.transform.position;
 
         // 2. Instanciar el círculo estático en la última posición del jugador
-        AudioManager.Instance?.PlaySFX(telegraphSFX);
         GameObject telegraph = null;
         if (telegraphPrefab != null)
         {
@@ -36,6 +37,7 @@ public class BossJumpSlamAttackSO : BossAttackSO
         yield return new WaitForSeconds(telegraphDuration);
 
         // 4. Salto parabólico hacia el círculo
+        AudioManager.Instance?.PlaySFX(telegraphSFX);
         Vector3 startPos = boss.transform.position;
         targetPos.y = startPos.y;
 
@@ -64,10 +66,38 @@ public class BossJumpSlamAttackSO : BossAttackSO
         if (Physics.CheckSphere(boss.transform.position, radius, boss.PlayerLayer))
         {
             boss.DamagePlayer(damage);
+
             Vector3 pushDir = boss.Player.position - boss.transform.position;
             pushDir.y = 0f;
-            if (pushDir.sqrMagnitude < 0.01f) pushDir = boss.transform.forward;
+
+            // Si el jugador estaba exactamente en el centro (quieto), empujarlo hacia atrás
+            if (pushDir.sqrMagnitude < 0.05f)
+            {
+                pushDir = -boss.transform.forward;
+            }
+            pushDir.Normalize();
+
+            // Despegar físicamente al jugador fuera del collider del jefe para evitar que se atasquen
+            float minSeparation = 2.2f;
+            if (Vector3.Distance(boss.transform.position, boss.Player.position) < minSeparation)
+            {
+                Vector3 safePos = boss.transform.position + pushDir * minSeparation;
+                safePos.y = boss.Player.position.y;
+                boss.Player.position = safePos;
+            }
+
             boss.ApplyKnockbackToPlayer(pushDir, knockbackForce, knockbackDuration);
+        }
+
+        if (groundCrackPrefab != null)
+        {
+            Vector3 crackPos = new Vector3(boss.transform.position.x, 0.1f, boss.transform.position.z);
+            // Rotación aleatoria en Y para que las grietas no se vean idénticas cada vez
+            Quaternion randomRot = Quaternion.Euler(90f, Random.Range(0f, 360f), 0f);
+            GameObject cracks = Instantiate(groundCrackPrefab, crackPos, randomRot);
+
+            float diameter = radius * 2f;
+            cracks.transform.localScale = new Vector3(diameter, diameter, 1f);
         }
 
         if (attackVfxPrefab != null)

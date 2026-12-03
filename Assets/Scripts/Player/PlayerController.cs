@@ -60,6 +60,8 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (GameFlowManager.Instance != null && GameFlowManager.Instance.IsGameEnded) return;
+
         // Reducir cooldown del dash
         if (dashCooldownTimer > 0f)
         {
@@ -157,7 +159,7 @@ public class PlayerController : MonoBehaviour
         if (hp <= 0)
         {
             Debug.Log("El jugador ha muerto.");
-            RestartLevel();
+            GameFlowManager.Instance?.TriggerGameOver();
         }
     }
 

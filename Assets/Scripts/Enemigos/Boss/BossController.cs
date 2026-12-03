@@ -32,6 +32,8 @@ public class BossController : MonoBehaviour
     private BossState currentState;
     private float outOfRangeTimer = 0f;
 
+    public float initialDelay = 2.5f; // Segundos antes del primer ataque
+
     private void Awake()
     {
         Agent = GetComponent<NavMeshAgent>();
@@ -45,7 +47,7 @@ public class BossController : MonoBehaviour
         CurrentMode = dist <= Config.meleeRange ? CombatMode.Melee : CombatMode.Ranged;
 
         // Inicia directo en el seleccionador (o en Cooldown si quieres darle respiro al jugador)
-        ChangeState(new BossSelectAttackState(this));
+        StartCoroutine(StartBattleDelay());
         currentHp = maxHp;
 
         if (barraDeVidaJefe != null)
@@ -53,6 +55,13 @@ public class BossController : MonoBehaviour
             barraDeVidaJefe.maxValue = maxHp;
         }
         ActualizarUI();
+    }
+
+    private System.Collections.IEnumerator StartBattleDelay()
+    {
+        LookAtPlayer();
+        yield return new WaitForSeconds(initialDelay);
+        ChangeState(new BossSelectAttackState(this));
     }
 
     private void Update()
@@ -157,6 +166,7 @@ public class BossController : MonoBehaviour
         Debug.Log("[BOSS] ¡El jefe ha sido derrotado!");
         StopAllCoroutines(); // Detiene cualquier ataque en curso
         if (barraDeVidaJefe != null) barraDeVidaJefe.gameObject.SetActive(false);
+        GameFlowManager.Instance?.TriggerVictory();
         Destroy(gameObject);
     }
 }

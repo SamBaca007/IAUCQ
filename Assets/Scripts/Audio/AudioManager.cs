@@ -82,4 +82,12 @@ public class AudioManager : MonoBehaviour
         if (mainMixer != null)
             mainMixer.SetFloat(sfxVolumeParam, Mathf.Log10(Mathf.Clamp(sliderValue, 0.0001f, 1f)) * 20f);
     }
+
+    public void StopMusic()
+    {
+        if (musicSource != null)
+        {
+            musicSource.Stop();
+        }
+    }
 }

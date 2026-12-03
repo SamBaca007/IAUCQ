@@ -22,7 +22,7 @@ MonoBehaviour:
   rangeOrRadius: 4
   telegraphPrefab: {fileID: 846931179485424105, guid: f8ad9dc3411d5f64393736e0e1302fc2, type: 3}
   attackVfxPrefab: {fileID: 0}
-  telegraphSFX: {fileID: 0}
+  telegraphSFX: {fileID: 8300000, guid: 1bf37d282172e7e41bcfbd74cd92b16b, type: 3}
   attackSFX: {fileID: 8300000, guid: bc11a3322e37ab047a2ca4f42a66b2d5, type: 3}
   bulletPrefab: {fileID: 846931179485424105, guid: f8ad9dc3411d5f64393736e0e1302fc2, type: 3}
   projectileCount: 6

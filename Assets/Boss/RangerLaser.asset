@@ -25,8 +25,10 @@ MonoBehaviour:
   telegraphSFX: {fileID: 8300000, guid: eeeeacdac29faa14ba94b0fee8578f4e, type: 3}
   attackSFX: {fileID: 8300000, guid: cc8cd7e1568ed6146882f205c9edae0b, type: 3}
   range: 25
-  lockTime: 0.23
+  lockTime: 0.25
   fireDuration: 0.6
   aimWidth: 0.1
   fireWidth: 1.2
   recoveryTime: 0.5
+  chargeVolume: 0.5
+  fireVolume: 0.6

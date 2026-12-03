@@ -21,9 +21,9 @@ MonoBehaviour:
   damage: 15
   rangeOrRadius: 4
   telegraphPrefab: {fileID: 9189059168724026186, guid: 528ec914c69a3624b91e7aab223baa42, type: 3}
-  attackVfxPrefab: {fileID: 0}
-  telegraphSFX: {fileID: 0}
-  attackSFX: {fileID: 8300000, guid: b427a63661546004da30e13b24d77ecc, type: 3}
+  attackVfxPrefab: {fileID: 3034788577645837880, guid: f6420be75a59e5143aa5197c4845aa1c, type: 3}
+  telegraphSFX: {fileID: 8300000, guid: 41170629331e2c34786aa573c0c8190f, type: 3}
+  attackSFX: {fileID: 8300000, guid: 2b5ab995b593c384eb30f111db4d84cc, type: 3}
   radius: 6
   jumpHeight: 6
   jumpDuration: 0.6
@@ -31,4 +31,6 @@ MonoBehaviour:
   knockbackForce: 20
   knockbackDuration: 0.3
   recoveryTime: 0.6
-  slamVolume: 2.8
+  slamVolume: 3
+  jumpVolume: 5
+  groundCrackPrefab: {fileID: 6686779432862687640, guid: 417e1bdab6ff6db41a104a192af7d8f2, type: 3}
