@@ -37,11 +37,12 @@ public class BossJumpSlamAttackSO : BossAttackSO
         yield return new WaitForSeconds(telegraphDuration);
 
         // 4. Salto parabólico hacia el círculo
-        AudioManager.Instance?.PlaySFX(telegraphSFX);
+        AudioManager.Instance?.PlaySFX(telegraphSFX, jumpVolume);
         Vector3 startPos = boss.transform.position;
         targetPos.y = startPos.y;
 
         boss.Agent.updatePosition = false;
+        boss.PlayAnimationTrigger("Land"); // <-- Disparar al despegar para que el impacto coincida con el final del salto
         float timer = 0f;
 
         while (timer < jumpDuration)
@@ -60,6 +61,7 @@ public class BossJumpSlamAttackSO : BossAttackSO
         boss.transform.position = targetPos;
         boss.Agent.Warp(targetPos);
         boss.Agent.updatePosition = true;
+        Physics.SyncTransforms(); // Sincroniza la nueva posición del collider de inmediato
 
         if (telegraph != null) Destroy(telegraph);
 

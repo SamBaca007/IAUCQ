@@ -44,33 +44,56 @@ public class BossDashAttackSO : BossAttackSO
         float timer = 0f;
         bool hasHitPlayer = false;
 
+        // Calcular radio físico seguro según el BoxCollider escalado del jefe
+        BoxCollider bossBox = boss.GetComponent<BoxCollider>();
+        float bossHalfExtent = bossBox != null
+            ? Mathf.Max(bossBox.bounds.extents.x, bossBox.bounds.extents.z)
+            : hitRadius;
+        float safeDistance = bossHalfExtent + 0.8f;
+
         if (attackVfxPrefab != null)
             Instantiate(attackVfxPrefab, boss.transform.position, Quaternion.LookRotation(dashDir));
         AudioManager.Instance?.PlaySFX(attackSFX);
 
         while (timer < dashDuration)
         {
-            boss.Agent.Move(dashDir * dashSpeed * Time.deltaTime);
+            Vector3 toPlayer = boss.Player.position - boss.transform.position;
+            toPlayer.y = 0f;
 
-            if (!hasHitPlayer && Physics.CheckSphere(boss.transform.position, hitRadius, boss.PlayerLayer))
+            // Si aún no lo ha golpeado y está entrando en el rango de choque, aplicar daño y empujón
+            if (!hasHitPlayer && (toPlayer.magnitude <= safeDistance || Physics.CheckSphere(boss.transform.position, hitRadius, boss.PlayerLayer)))
             {
                 boss.DamagePlayer(damage);
-                // Calcular hacia qué lado del jefe está el jugador (izquierda o derecha)
-                Vector3 toPlayer = boss.Player.position - boss.transform.position;
-                toPlayer.y = 0f;
 
                 Vector3 lateralDir = Vector3.Cross(Vector3.up, dashDir).normalized;
                 float side = Vector3.Dot(toPlayer, lateralDir) >= 0f ? 1f : -1f;
-
-                // Combinar empuje lateral fuerte + un poco de impulso hacia adelante
                 Vector3 knockbackDir = (lateralDir * side + dashDir * 0.45f).normalized;
 
                 boss.ApplyKnockbackToPlayer(knockbackDir, knockbackForce, knockbackDuration);
                 hasHitPlayer = true;
             }
 
+            // Solo seguir avanzando si no está encima del jugador
+            if (toPlayer.magnitude > safeDistance * 0.85f)
+            {
+                boss.Agent.Move(dashDir * dashSpeed * Time.deltaTime);
+            }
+
             timer += Time.deltaTime;
             yield return null;
+        }
+
+        // Expulsión de seguridad al terminar el Dash por si quedaron solapados
+        Vector3 finalDiff = boss.Player.position - boss.transform.position;
+        finalDiff.y = 0f;
+        if (finalDiff.magnitude < safeDistance)
+        {
+            Vector3 pushOut = finalDiff.sqrMagnitude > 0.001f ? finalDiff.normalized : -dashDir;
+            boss.Player.position = new Vector3(
+                boss.transform.position.x + pushOut.x * safeDistance,
+                boss.Player.position.y,
+                boss.transform.position.z + pushOut.z * safeDistance
+            );
         }
 
         yield return new WaitForSeconds(recoveryTime);

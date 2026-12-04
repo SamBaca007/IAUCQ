@@ -25,12 +25,16 @@ public class BossController : MonoBehaviour
     public TMP_Text textoHPJefe;
     public AudioClip hurtSFX;
 
+    [Header("Animación")]
+    public Animator mechAnimator;
+
     public NavMeshAgent Agent { get; private set; }
     public BossAttackSelector Selector { get; private set; }
     public CombatMode CurrentMode { get; private set; }
 
     private BossState currentState;
     private float outOfRangeTimer = 0f;
+    private Vector3 lastPosition;
 
     public float initialDelay = 2.5f; // Segundos antes del primer ataque
 
@@ -55,6 +59,8 @@ public class BossController : MonoBehaviour
             barraDeVidaJefe.maxValue = maxHp;
         }
         ActualizarUI();
+
+        lastPosition = transform.position;
     }
 
     private System.Collections.IEnumerator StartBattleDelay()
@@ -67,6 +73,19 @@ public class BossController : MonoBehaviour
     private void Update()
     {
         currentState?.Update();
+    }
+
+    private void LateUpdate()
+    {
+        if (mechAnimator != null)
+        {
+            float frameSpeed = (transform.position - lastPosition).magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
+            float agentSpeed = (Agent != null && Agent.enabled) ? Agent.velocity.magnitude : 0f;
+            float finalSpeed = Mathf.Max(frameSpeed, agentSpeed);
+
+            mechAnimator.SetFloat("Speed", finalSpeed);
+        }
+        lastPosition = transform.position;
     }
 
     public void ChangeState(BossState newState)
@@ -104,6 +123,13 @@ public class BossController : MonoBehaviour
         Vector3 dir = (Player.position - transform.position).normalized;
         dir.y = 0;
         if (dir != Vector3.zero) transform.rotation = Quaternion.LookRotation(dir);
+
+        // Inclina el FirePoint hacia el torso del jugador
+        if (FirePoint != null)
+        {
+            Vector3 targetCenter = Player.position + Vector3.up * 1f;
+            FirePoint.LookAt(targetCenter);
+        }
     }
 
     public void PerformAttackAction(BossAttackSO attack)
@@ -164,9 +190,21 @@ public class BossController : MonoBehaviour
     void Morir()
     {
         Debug.Log("[BOSS] ¡El jefe ha sido derrotado!");
-        StopAllCoroutines(); // Detiene cualquier ataque en curso
+        StopAllCoroutines();
         if (barraDeVidaJefe != null) barraDeVidaJefe.gameObject.SetActive(false);
+
+        PlayAnimationTrigger("Die");
+        GetComponent<Collider>().enabled = false;
+        Agent.enabled = false;
+
         GameFlowManager.Instance?.TriggerVictory();
-        Destroy(gameObject);
+    }
+
+    public void PlayAnimationTrigger(string triggerName)
+    {
+        if (mechAnimator != null)
+        {
+            mechAnimator.SetTrigger(triggerName);
+        }
     }
 }
