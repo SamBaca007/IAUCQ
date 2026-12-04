@@ -37,6 +37,9 @@ public class PlayerController : MonoBehaviour
     public AudioClip shootSFX;
     public AudioClip hurtSFX;
 
+    [Header("Animación")]
+    public Animator playerAnimator;
+
     private Rigidbody rb;
     private Vector3 MovementDirection;
     private Vector3 dashDirection;
@@ -78,13 +81,20 @@ public class PlayerController : MonoBehaviour
         float movZ = Input.GetAxisRaw("Vertical");
         MovementDirection = new Vector3(movX, 0f, movZ).normalized;
 
+        // Actualizar animación de caminar/correr
+        if (playerAnimator != null)
+        {
+            float currentSpeed = isDashing ? 0f : MovementDirection.magnitude * Speed;
+            playerAnimator.SetFloat("Speed", currentSpeed);
+        }
+
         // Rotar al Jugador (solo si no está en medio de un dash)
         if (!isDashing && MovementDirection != Vector3.zero)
         {
             transform.forward = MovementDirection;
         }
 
-        // 2. Activar Dash
+        // 2. Activar Dash (Voltereta / Roll)
         if ((Input.GetKeyDown(teclaDash) || Input.GetMouseButtonDown(botonRatonDash))
             && !isDashing && dashCooldownTimer <= 0f)
         {
@@ -123,6 +133,11 @@ public class PlayerController : MonoBehaviour
         dashDirection = MovementDirection != Vector3.zero ? MovementDirection : transform.forward;
         transform.forward = dashDirection;
 
+        if (playerAnimator != null)
+        {
+            playerAnimator.SetTrigger("Roll");
+        }
+
         yield return new WaitForSeconds(dashDuration);
 
         isDashing = false;
@@ -135,6 +150,11 @@ public class PlayerController : MonoBehaviour
             GameObject bala = Instantiate(balaPrefab, puntoDeDisparo.position, transform.rotation);
             AudioManager.Instance?.PlaySFX(shootSFX);
 
+            if (playerAnimator != null)
+            {
+                playerAnimator.SetTrigger("Shoot");
+            }
+
             Rigidbody rbBala = bala.GetComponent<Rigidbody>();
             if (rbBala != null)
             {
@@ -145,6 +165,7 @@ public class PlayerController : MonoBehaviour
 
     public void TakeDamage(int cantidad)
     {
+        if (hp <= 0) return;
         if (isDashing && invulnerableDuranteDash) return;
 
         hp = Mathf.Max(0, hp - cantidad); // Evita números negativos
@@ -159,6 +180,10 @@ public class PlayerController : MonoBehaviour
         if (hp <= 0)
         {
             Debug.Log("El jugador ha muerto.");
+            if (playerAnimator != null)
+            {
+                playerAnimator.SetTrigger("Die");
+            }
             GameFlowManager.Instance?.TriggerGameOver();
         }
     }

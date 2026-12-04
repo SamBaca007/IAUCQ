@@ -127,7 +127,7 @@ public class BossController : MonoBehaviour
         // Inclina el FirePoint hacia el torso del jugador
         if (FirePoint != null)
         {
-            Vector3 targetCenter = Player.position + Vector3.up * 1f;
+            Vector3 targetCenter = Player.position - Vector3.up * 0.2f;
             FirePoint.LookAt(targetCenter);
         }
     }

@@ -21,7 +21,7 @@ public class BossProjectileAttackSO : BossAttackSO
 
         for (int i = 0; i < projectileCount; i++)
         {
-            if (trackPlayerDuringBurst)
+            if (i == 0 || trackPlayerDuringBurst)
             {
                 boss.LookAtPlayer();
             }
